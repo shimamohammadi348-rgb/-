@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>بشمار و بنویس</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;font-family:Vazirmatn,Tahoma,sans-serif;background:linear-gradient(#4fc3f7,#b3e5fc 60%,#81c784);min-height:100vh;color:#1a237e;overflow-x:hidden}
+.page{display:none;max-width:980px;margin:0 auto;padding:12px 12px 56px;animation:in .5s}
+.page.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.title{background:#ff1744;color:#fff;border-radius:22px;padding:10px 18px;font-weight:800;font-size:clamp(18px,4vw,28px);display:flex;align-items:center;gap:10px;box-shadow:0 5px 0 #b0003a}
+.title small{font-weight:400;font-size:.65em;margin-inline-start:auto}
+.scene{position:relative;height:clamp(320px,62vw,500px);margin:12px 0;border-radius:28px;overflow:hidden;border:5px solid #fff;box-shadow:0 6px 0 #0277bd;background:linear-gradient(#29b6f6 0 45%,#80deea 45%)}
+.hill{position:absolute;bottom:-40px;border-radius:50%}
+.it{position:absolute;line-height:1;filter:drop-shadow(0 3px 2px #0003);user-select:none}
+.cells{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.cell{border-radius:18px;padding:6px;text-align:center;position:relative;border:4px solid #fff;box-shadow:0 5px 0 #0004;transition:.3s;cursor:pointer}
+.cell .ic{font-size:clamp(30px,7vw,52px);line-height:1.1}
+.slot{background:#fff;border-radius:12px;height:clamp(52px,11vw,76px);margin-top:4px;display:flex;align-items:center;justify-content:center;font-size:clamp(30px,7vw,52px);font-weight:800;border:3px dashed #9e9e9e}
+.cell.ok{background:#00c853!important}
+.cell.ok .slot{border:3px solid #00e676;color:#00c853}
+.cell.bad{animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+.star{position:absolute;top:-14px;left:-8px;font-size:34px;transform:scale(0) rotate(-90deg);transition:.5s cubic-bezier(.3,1.8,.5,1)}
+.cell.ok .star{transform:scale(1) rotate(0)}
+.cell.sel{outline:5px solid #fff;transform:scale(1.04)}
+.pad{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0}
+.nb{width:clamp(52px,13vw,76px);height:clamp(52px,13vw,76px);border:4px solid #fff;border-radius:50%;font:800 clamp(26px,6vw,40px) Vazirmatn,Tahoma;color:#fff;cursor:grab;box-shadow:0 6px 0 #0005;touch-action:manipulation}
+.nb:active,.nb.sel{transform:translateY(4px) scale(1.1);box-shadow:0 2px 0 #0005;outline:4px solid #fff}
+.hint{text-align:center;font-weight:800;background:#fff9;border-radius:14px;padding:6px}
+.btn{display:block;margin:18px auto;background:#ff6d00;color:#fff;border:4px solid #fff;border-radius:40px;padding:12px 34px;font:800 22px Vazirmatn,Tahoma;box-shadow:0 6px 0 #b34700;cursor:pointer}
+.card{background:#fffd;border-radius:28px;padding:22px;text-align:center;border:5px solid #fff;box-shadow:0 6px 0 #0003}
+.card h1{font-size:clamp(28px,7vw,52px);margin:6px;color:#d500f9}
+.big{font-size:clamp(60px,18vw,110px)}
+.foot{position:fixed;bottom:0;left:0;right:0;background:#311b92;color:#fff;text-align:center;padding:8px;font-weight:800;z-index:5;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+#toast{position:fixed;top:30%;left:50%;transform:translate(-50%,-50%) scale(0);background:#ffea00;color:#d50000;font-weight:800;font-size:clamp(24px,6vw,40px);padding:14px 30px;border-radius:40px;border:5px solid #fff;z-index:9;transition:.35s cubic-bezier(.3,1.8,.5,1);box-shadow:0 8px 0 #0004;white-space:nowrap}
+#toast.on{transform:translate(-50%,-50%) scale(1)}
+.ans{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.ans div{border-radius:18px;padding:8px;border:4px solid #fff;font-weight:800;font-size:28px;color:#fff}
+.ans b{display:block;font-size:44px}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:8}
+@media(max-width:600px){.cells{grid-template-columns:repeat(3,1fr)}}
+@media print{.foot,.btn.np{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas><div id="toast"></div>
+
+<section class="page on" id="p0">
+ <div class="card" style="margin-top:30px">
+  <div class="big">🦁✏️</div>
+  <h1>بشمار و بنویس</h1>
+  <p style="font-size:22px;font-weight:800">تعداد هر شکل را بشمار و عدد درست را در خانه بگذار!</p>
+  <p style="font-size:44px;margin:4px">🦆 ☁️ 🦋 🐸 🌼 🐟</p>
+  <button class="btn" onclick="go(1)">شروع بازی ▶</button>
+ </div>
+</section>
+
+<section class="page" id="p1">
+ <div class="title">🦁 بشمار و بنویس <small>تعداد هر شکل را بنویس.</small></div>
+ <div class="scene" id="scene"></div>
+ <div class="hint">۱) عدد را بزن  ۲) خانهٔ مناسب را بزن (یا عدد را بکش و رها کن) &nbsp;⭐ <span id="sc">۰</span> / ۶</div>
+ <div class="cells" id="cells"></div>
+ <div class="pad" id="pad"></div>
+</section>
+
+<section class="page" id="p2">
+ <div class="card" style="margin-top:30px">
+  <div class="big">🏆</div>
+  <h1>آفرین! عالی بود!</h1>
+  <p style="font-size:24px;font-weight:800">تو همهٔ خانه‌ها را درست پر کردی و ۶ ستاره گرفتی! 🌟🌟🌟🌟🌟🌟</p>
+  <p style="font-size:22px">تو یک ریاضی‌دان کوچولوی فوق‌العاده‌ای! 🎉</p>
+  <button class="btn" onclick="go(3)">پاسخنامه ▶</button>
+ </div>
+</section>
+
+<section class="page" id="p3">
+ <div class="card" style="margin-top:20px">
+  <h1 style="font-size:clamp(24px,6vw,40px)">📋 پاسخنامهٔ اصلی</h1>
+  <div class="ans" id="ans"></div>
+  <button class="btn np" onclick="window.print()">🖨 چاپ پاسخنامه</button>
+  <button class="btn np" style="background:#00b0ff;box-shadow:0 6px 0 #00608a" onclick="reset()">🔄 بازی دوباره</button>
+ </div>
+</section>
+
+<div class="foot">طراح: شیما محمدی - آموزگار پایه اول</div>
+
+<script>
+const D=[
+ {e:'☁️',n:4,c:'#ff1744'},{e:'🦋',n:1,c:'#ff6d00'},{e:'🐸',n:1,c:'#d500f9'},
+ {e:'🌼',n:4,c:'#2979ff'},{e:'🐟',n:2,c:'#ff4081'},{e:'🦆',n:5,c:'#aa00ff'}];
+const BC=['#ff1744','#ff9100','#ffd600','#2979ff','#d500f9','#00b8d4'];
+const fa=n=>n.toLocaleString('fa-IR');
+const $=i=>document.getElementById(i);
+let sel=null,score=0;
+
+function go(i){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));$('p'+i).classList.add('on');scrollTo(0,0)}
+
+// scene
+const sc=$('scene');
+[[0,'#66bb6a',-8,60,45],[1,'#ffb74d',50,55,40],[2,'#a5d6a7',20,40,30]].forEach(h=>{
+ const d=document.createElement('div');d.className='hill';d.style.cssText=`background:${h[1]};left:${h[2]}%;width:${h[3]}%;height:${h[4]}%`;sc.appendChild(d)});
+const P={ // positions in % [x,y]
+ '☁️':[[3,2],[30,10],[58,0],[84,12]],'☀️':[[88,-2]],'🐸':[[62,70]],
+ '🌼':[[6,64],[20,56],[28,70],[40,60]],'🐟':[[56,48],[74,56]],
+ '🦆':[[4,28],[22,36],[40,22],[60,30],[78,20]]};
+const SZ={'☁️':'clamp(40px,9vw,80px)','☀️':'clamp(44px,9vw,84px)'};
+function build(){sc.querySelectorAll('.it').forEach(e=>e.remove());const Z=[[0,90,0,12],[0,90,14,28],[50,90,64,84],[0,46,54,82],[40,90,46,62],[0,90,30,46]],U=[];D.forEach((d,k)=>{d.n=5+Math.floor(Math.random()*5);d.p=[];const z=Z[k];for(let i=0;i<d.n;i++){let x,y,t=0;do{x=z[0]+Math.random()*(z[1]-z[0]);y=z[2]+Math.random()*(z[3]-z[2]);t++}while(t<150&&U.some(q=>Math.abs(q[0]-x)<7&&Math.abs(q[1]-y)<9));U.push([x,y]);d.p.push([x,y])}});D.forEach(d=>d.p.forEach(p=>{const s=document.createElement('span');s.className='it';
+ s.textContent=d.e;s.style.cssText=`left:${p[0]}%;top:${p[1]}%;font-size:clamp(26px,5.6vw,50px)`;sc.appendChild(s)}));$('ans').innerHTML='';D.forEach(d=>{const a=document.createElement('div');a.style.background=d.c;a.innerHTML=`${d.e}<b>${fa(d.n)}</b>`;$('ans').appendChild(a)})}
+
+// cells
+D.forEach((d,i)=>{const c=document.createElement('div');c.className='cell';c.style.background=d.c;c.dataset.i=i;
+ c.innerHTML=`<span class="star">⭐</span><div class="ic">${d.e}</div><div class="slot"></div>`;
+ c.onclick=()=>place(i);
+ c.ondragover=e=>e.preventDefault();
+ c.ondrop=e=>{e.preventDefault();sel=+e.dataTransfer.getData('t');place(i)};
+ $('cells').appendChild(c)});
+for(let n=5;n<=9;n++){const b=document.createElement('button');b.className='nb';b.textContent=fa(n);b.style.background=BC[n-5];
+ b.draggable=true;b.ondragstart=e=>{e.dataTransfer.setData('t',n);sel=n};
+ b.onclick=()=>{sel=n;document.querySelectorAll('.nb').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');tone(500,.08)};
+ $('pad').appendChild(b)}
+
+// answer key
+build();
+
+// audio
+let ac;function tone(f,t,type='sine',v=.2,when=0){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+ const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;
+ g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+when+t);o.connect(g);g.connect(ac.destination);
+ o.start(ac.currentTime+when);o.stop(ac.currentTime+when+t)}catch(e){}}
+const good=()=>[660,880,1100].forEach((f,i)=>tone(f,.25,'triangle',.25,i*.1));
+const bad=()=>{tone(160,.35,'sawtooth',.25);tone(120,.35,'sawtooth',.25,.15)};
+const cheer=()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.3,'triangle',.25,i*.14));
+
+const PH=['آفرین! 👏','عالی بود! 🌟','احسنت! 🎈','دمت گرم! 😍','بسیار خوب! 🎉','فوق‌العاده‌ای! 🚀'];
+function toast(t,ms=1100){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),ms)}
+
+function place(i){
+ const c=document.querySelectorAll('.cell')[i];
+ if(c.classList.contains('ok'))return;
+ if(!sel){toast('اول یک عدد انتخاب کن 👇',1200);return}
+ const slot=c.querySelector('.slot');
+ if(sel===D[i].n){
+  slot.textContent=fa(sel);c.classList.add('ok');c.style.background='';good();score++;$('sc').textContent=fa(score);
+  sel=null;document.querySelectorAll('.nb').forEach(x=>x.classList.remove('sel'));
+  if(score===6){setTimeout(()=>{go(2);cheer();confetti()},1100);toast('🎊 همه را درست زدی! 🎊',1000)}
+  else toast(PH[Math.floor(Math.random()*PH.length)]);
+ }else{
+  bad();c.classList.remove('bad');void c.offsetWidth;c.classList.add('bad');
+  slot.textContent=fa(sel);slot.style.color='#d50000';
+  setTimeout(()=>{slot.textContent='';slot.style.color=''},650);
+  toast('دوباره بشمار 🤔',900);
+ }
+}
+
+// confetti
+function confetti(){const cv=$('cv'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+ const ps=Array.from({length:140},()=>({x:Math.random()*cv.width,y:-Math.random()*cv.height,s:6+Math.random()*8,v:2+Math.random()*4,c:BC[Math.floor(Math.random()*6)],r:Math.random()*6}));
+ let f=0;(function a(){x.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.y+=p.v;p.r+=.1;x.fillStyle=p.c;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});
+  if(++f<300)requestAnimationFrame(a);else x.clearRect(0,0,cv.width,cv.height)})()}
+
+function reset(){score=0;sel=null;$('sc').textContent='۰';
+ document.querySelectorAll('.cell').forEach((c,i)=>{c.classList.remove('ok');c.style.background=D[i].c;c.querySelector('.slot').textContent=''});build();go(0)}
+</script>
+</body>
+</html>
